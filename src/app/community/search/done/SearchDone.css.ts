@@ -57,13 +57,7 @@ export const styles = {
     },
   ]),
 
-  noSearchRecommendText: style([
-    font.heading03,
-    {
-      marginTop: "1.1rem",
-      width: "25.3rem",
-      color: color.gray.gray600,
-      textAlign: "center",
-    },
-  ]),
+  noSearchButton: style({
+    marginTop: "2.2rem",
+  }),
 };

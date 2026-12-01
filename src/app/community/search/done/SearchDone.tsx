@@ -14,6 +14,10 @@ import noSearchResult from "@asset/image/noSearchResult.png";
 import dynamic from "next/dynamic";
 import LazyImage from "@common/component/LazyImage";
 import { SearchFilter } from "@app/community/_component/SearchFilter/SearchFilter.tsx";
+import { Button } from "@common/component/Button";
+import LoginModal from "@common/component/LoginModal/LoginModal.tsx";
+import { useAuth } from "@providers/AuthProvider";
+import { useIsPetRegistered } from "@common/hook/useIsPetRegistered";
 
 const Loading = dynamic(() => import("@common/component/Loading/Loading.tsx"), {
   ssr: false,
@@ -49,6 +53,9 @@ function SearchDone() {
   const { data: symptoms } = useGetSymptoms(bodySymptomsIds);
   const { data: disease } = useGetDisease(bodyDiseaseIds);
   const { data: animal } = useGetAnimal();
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const { isAuthenticated } = useAuth();
+  const isPetRegistered = useIsPetRegistered();
 
   useEffect(() => {
     if (animal?.animals) {
@@ -150,6 +157,18 @@ function SearchDone() {
     }
   }, [searchText]);
 
+  const handleWriteClick = () => {
+    if (!isAuthenticated) {
+      setIsLoginModalOpen(true);
+      return;
+    }
+    if (!isPetRegistered) {
+      router.push(PATH.ONBOARDING.COMPLETE);
+      return;
+    }
+    router.push(PATH.COMMUNITY.WRITE);
+  };
+
   if (isPending) {
     return <Loading height={80} />;
   }
@@ -177,15 +196,18 @@ function SearchDone() {
               className={styles.noSearchResultImage}
               src={noSearchResult}
               alt="검색 결과 없음"
-              width="27.6rem"
+              width="26.3rem"
               height="15.5rem"
             />
             <span className={styles.noSearchText}>검색 결과를 찾지 못했어요.</span>
-            <span className={styles.noSearchRecommendText}>
-              {"검색어를 확인하거나"}
-              <br />
-              {"다른 키워드로 검색해 보세요."}
-            </span>
+            <Button
+              className={styles.noSearchButton}
+              label="반려인들에게 직접 물어보기"
+              size="large"
+              variant="solidPrimary"
+              width="fit-content"
+              onClick={handleWriteClick}
+            />
           </div>
         ) : (
           <div className={styles.searchWrap}>
@@ -207,6 +229,7 @@ function SearchDone() {
       </div>
 
       <FilterBottomSheet onSubmitClick={handleFilterSubmit} />
+      <LoginModal isOpen={isLoginModalOpen} setIsOpen={setIsLoginModalOpen} />
     </div>
   );
 }
