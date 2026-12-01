@@ -62,7 +62,11 @@ function SearchDone() {
   const isPetRegistered = useIsPetRegistered();
   const searchListRef = useRef<HTMLDivElement>(null);
   const isShortList = useIsShortList(searchListRef, searchDoneData.length > 0);
-  const { isOpen: isAskBannerOpen, markPostVisited } = useAskCommunityBanner({
+  const {
+    isOpen: isAskBannerOpen,
+    markPostVisited,
+    dismiss: dismissAskBanner,
+  } = useAskCommunityBanner({
     keyword: query ?? "",
     hasResult: searchDoneData.length > 0,
     isShortList,
@@ -240,7 +244,9 @@ function SearchDone() {
         )}
       </div>
 
-      <AnimatePresence>{isAskBannerOpen && <AskCommunityBanner onClick={handleWriteClick} />}</AnimatePresence>
+      <AnimatePresence>
+        {isAskBannerOpen && <AskCommunityBanner onClick={handleWriteClick} onDismiss={dismissAskBanner} />}
+      </AnimatePresence>
 
       <FilterBottomSheet onSubmitClick={handleFilterSubmit} />
       <LoginModal isOpen={isLoginModalOpen} setIsOpen={setIsLoginModalOpen} />
