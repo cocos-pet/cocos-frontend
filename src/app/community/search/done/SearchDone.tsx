@@ -177,7 +177,7 @@ function SearchDone() {
       router.push(PATH.ONBOARDING.COMPLETE);
       return;
     }
-    router.push(PATH.COMMUNITY.WRITE);
+    router.push(`${PATH.COMMUNITY.WRITE}?searchText=${encodeURIComponent(query ?? "")}`);
   };
 
   if (isPending) {
