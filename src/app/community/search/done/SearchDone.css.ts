@@ -69,15 +69,6 @@ export const styles = {
     },
   ]),
 
-  // 마지막 검색 결과 32px 아래, 가로 가운데 정렬
-  shortListAskButtonWrap: style({
-    width: "100%",
-    display: "flex",
-    justifyContent: "center",
-    marginTop: "3.2rem",
-    paddingBottom: "calc(1.6rem + env(safe-area-inset-bottom, 0px))",
-  }),
-
   noSearchButton: style({
     marginTop: "2.2rem",
   }),

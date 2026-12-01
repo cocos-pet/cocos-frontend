@@ -64,7 +64,8 @@ function SearchDone() {
   const isShortList = useIsShortList(searchListRef, searchDoneData.length > 0);
   const { isOpen: isAskBannerOpen, markPostVisited } = useAskCommunityBanner({
     keyword: query ?? "",
-    hasResult: searchDoneData.length > 0 && !isShortList,
+    hasResult: searchDoneData.length > 0,
+    isShortList,
   });
 
   useEffect(() => {
@@ -235,18 +236,6 @@ function SearchDone() {
                 onClick={() => onClickPost(data.id)}
               />
             ))}
-          </div>
-        )}
-
-        {isShortList && (
-          <div className={styles.shortListAskButtonWrap}>
-            <Button
-              label="반려인들에게 직접 물어보기"
-              size="large"
-              variant="solidNeutral"
-              width="fit-content"
-              onClick={handleWriteClick}
-            />
           </div>
         )}
       </div>
