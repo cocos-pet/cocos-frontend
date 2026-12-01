@@ -1,6 +1,6 @@
 import { IcLeftarrow, IcSearch } from "@asset/svg";
 import { TextField } from "@common/component/TextField";
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { styles } from "@app/community/search/done/SearchDone.css.ts";
 import { PATH } from "@route/path.ts";
@@ -18,6 +18,7 @@ import { Button } from "@common/component/Button";
 import LoginModal from "@common/component/LoginModal/LoginModal.tsx";
 import { useAuth } from "@providers/AuthProvider";
 import { useIsPetRegistered } from "@common/hook/useIsPetRegistered";
+import { useIsShortList } from "@app/community/_hooks/useIsShortList.ts";
 
 const Loading = dynamic(() => import("@common/component/Loading/Loading.tsx"), {
   ssr: false,
@@ -56,6 +57,8 @@ function SearchDone() {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const { isAuthenticated } = useAuth();
   const isPetRegistered = useIsPetRegistered();
+  const searchListRef = useRef<HTMLDivElement>(null);
+  const isShortList = useIsShortList(searchListRef, searchDoneData.length > 0);
 
   useEffect(() => {
     if (animal?.animals) {
@@ -210,7 +213,7 @@ function SearchDone() {
             />
           </div>
         ) : (
-          <div className={styles.searchWrap}>
+          <div ref={searchListRef} className={styles.searchWrap}>
             {searchDoneData?.map((data) => (
               <Content
                 key={`search-done-${data.id}`}
@@ -224,6 +227,18 @@ function SearchDone() {
                 onClick={() => onClickPost(data.id)}
               />
             ))}
+          </div>
+        )}
+
+        {isShortList && (
+          <div className={styles.shortListAskButtonWrap}>
+            <Button
+              label="반려인들에게 직접 물어보기"
+              size="large"
+              variant="solidNeutral"
+              width="fit-content"
+              onClick={handleWriteClick}
+            />
           </div>
         )}
       </div>
