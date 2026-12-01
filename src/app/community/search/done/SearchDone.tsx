@@ -19,6 +19,9 @@ import LoginModal from "@common/component/LoginModal/LoginModal.tsx";
 import { useAuth } from "@providers/AuthProvider";
 import { useIsPetRegistered } from "@common/hook/useIsPetRegistered";
 import { useIsShortList } from "@app/community/_hooks/useIsShortList.ts";
+import { useAskCommunityBanner } from "@app/community/_hooks/useAskCommunityBanner.ts";
+import AskCommunityBanner from "@app/community/_component/AskCommunityBanner/AskCommunityBanner.tsx";
+import { AnimatePresence } from "framer-motion";
 
 const Loading = dynamic(() => import("@common/component/Loading/Loading.tsx"), {
   ssr: false,
@@ -59,6 +62,10 @@ function SearchDone() {
   const isPetRegistered = useIsPetRegistered();
   const searchListRef = useRef<HTMLDivElement>(null);
   const isShortList = useIsShortList(searchListRef, searchDoneData.length > 0);
+  const { isOpen: isAskBannerOpen, markPostVisited } = useAskCommunityBanner({
+    keyword: query ?? "",
+    hasResult: searchDoneData.length > 0 && !isShortList,
+  });
 
   useEffect(() => {
     if (animal?.animals) {
@@ -111,6 +118,7 @@ function SearchDone() {
   };
 
   const onClickPost = (postId: number | undefined) => {
+    markPostVisited();
     router.push(`${PATH.COMMUNITY.ROOT}/${postId}`);
   };
 
@@ -213,7 +221,7 @@ function SearchDone() {
             />
           </div>
         ) : (
-          <div ref={searchListRef} className={styles.searchWrap}>
+          <div ref={searchListRef} className={isAskBannerOpen ? styles.searchWrapWithAskBanner : styles.searchWrap}>
             {searchDoneData?.map((data) => (
               <Content
                 key={`search-done-${data.id}`}
@@ -242,6 +250,8 @@ function SearchDone() {
           </div>
         )}
       </div>
+
+      <AnimatePresence>{isAskBannerOpen && <AskCommunityBanner onClick={handleWriteClick} />}</AnimatePresence>
 
       <FilterBottomSheet onSubmitClick={handleFilterSubmit} />
       <LoginModal isOpen={isLoginModalOpen} setIsOpen={setIsLoginModalOpen} />

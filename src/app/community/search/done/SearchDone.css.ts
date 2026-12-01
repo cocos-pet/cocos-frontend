@@ -32,6 +32,14 @@ export const styles = {
     flexDirection: "column",
     gap: "1.6rem",
   }),
+  // 하단 배너(6.4rem + 하단 여백 1.6rem)에 마지막 게시글이 가려지지 않도록 여백 확보
+  searchWrapWithAskBanner: style({
+    marginTop: "1.6rem",
+    display: "flex",
+    flexDirection: "column",
+    gap: "1.6rem",
+    paddingBottom: "10.4rem",
+  }),
   filterwrap: style({}),
 
   noSearchData: style({
