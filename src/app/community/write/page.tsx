@@ -52,6 +52,8 @@ interface writeProps {
 const WriteContent = () => {
   const searchParams = useSearchParams();
   const category = searchParams?.get("category");
+  // 검색 결과 화면에서 진입한 경우 검색어가 함께 전달됨
+  const searchText = searchParams?.get("searchText");
   const router = useRouter();
   const [imageNames, setImageNames] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -83,8 +85,17 @@ const WriteContent = () => {
   });
 
   const onBackClick = () => {
-    router.push(PATH.COMMUNITY.ROOT);
     clearAllChips();
+    if (!searchText) {
+      router.push(PATH.COMMUNITY.ROOT);
+      return;
+    }
+    // 검색 결과에서 진입했다면 이전 검색 결과 화면으로 복귀 (히스토리가 없으면 검색 결과 화면을 새로 연다)
+    if (window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.replace(`${PATH.COMMUNITY.SEARCH_DONE}?searchText=${encodeURIComponent(searchText)}`);
   };
 
   const TagLabel = [

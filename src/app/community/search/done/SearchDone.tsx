@@ -1,6 +1,6 @@
 import { IcLeftarrow, IcSearch } from "@asset/svg";
 import { TextField } from "@common/component/TextField";
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { styles } from "@app/community/search/done/SearchDone.css.ts";
 import { PATH } from "@route/path.ts";
@@ -14,6 +14,14 @@ import noSearchResult from "@asset/image/noSearchResult.png";
 import dynamic from "next/dynamic";
 import LazyImage from "@common/component/LazyImage";
 import { SearchFilter } from "@app/community/_component/SearchFilter/SearchFilter.tsx";
+import { Button } from "@common/component/Button";
+import LoginModal from "@common/component/LoginModal/LoginModal.tsx";
+import { useAuth } from "@providers/AuthProvider";
+import { useIsPetRegistered } from "@common/hook/useIsPetRegistered";
+import { useIsShortList } from "@app/community/_hooks/useIsShortList.ts";
+import { useAskCommunityBanner } from "@app/community/_hooks/useAskCommunityBanner.ts";
+import AskCommunityBanner from "@app/community/_component/AskCommunityBanner/AskCommunityBanner.tsx";
+import { AnimatePresence } from "framer-motion";
 
 const Loading = dynamic(() => import("@common/component/Loading/Loading.tsx"), {
   ssr: false,
@@ -49,6 +57,20 @@ function SearchDone() {
   const { data: symptoms } = useGetSymptoms(bodySymptomsIds);
   const { data: disease } = useGetDisease(bodyDiseaseIds);
   const { data: animal } = useGetAnimal();
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const { isAuthenticated } = useAuth();
+  const isPetRegistered = useIsPetRegistered();
+  const searchListRef = useRef<HTMLDivElement>(null);
+  const isShortList = useIsShortList(searchListRef, searchDoneData.length > 0);
+  const {
+    isOpen: isAskBannerOpen,
+    markPostVisited,
+    dismiss: dismissAskBanner,
+  } = useAskCommunityBanner({
+    keyword: query ?? "",
+    hasResult: searchDoneData.length > 0,
+    isShortList,
+  });
 
   useEffect(() => {
     if (animal?.animals) {
@@ -101,6 +123,7 @@ function SearchDone() {
   };
 
   const onClickPost = (postId: number | undefined) => {
+    markPostVisited();
     router.push(`${PATH.COMMUNITY.ROOT}/${postId}`);
   };
 
@@ -150,6 +173,18 @@ function SearchDone() {
     }
   }, [searchText]);
 
+  const handleWriteClick = () => {
+    if (!isAuthenticated) {
+      setIsLoginModalOpen(true);
+      return;
+    }
+    if (!isPetRegistered) {
+      router.push(PATH.ONBOARDING.COMPLETE);
+      return;
+    }
+    router.push(`${PATH.COMMUNITY.WRITE}?searchText=${encodeURIComponent(query ?? "")}`);
+  };
+
   if (isPending) {
     return <Loading height={80} />;
   }
@@ -177,18 +212,21 @@ function SearchDone() {
               className={styles.noSearchResultImage}
               src={noSearchResult}
               alt="검색 결과 없음"
-              width="27.6rem"
+              width="26.3rem"
               height="15.5rem"
             />
             <span className={styles.noSearchText}>검색 결과를 찾지 못했어요.</span>
-            <span className={styles.noSearchRecommendText}>
-              {"검색어를 확인하거나"}
-              <br />
-              {"다른 키워드로 검색해 보세요."}
-            </span>
+            <Button
+              className={styles.noSearchButton}
+              label="반려인들에게 직접 물어보기"
+              size="large"
+              variant="solidPrimary"
+              width="fit-content"
+              onClick={handleWriteClick}
+            />
           </div>
         ) : (
-          <div className={styles.searchWrap}>
+          <div ref={searchListRef} className={isAskBannerOpen ? styles.searchWrapWithAskBanner : styles.searchWrap}>
             {searchDoneData?.map((data) => (
               <Content
                 key={`search-done-${data.id}`}
@@ -206,7 +244,12 @@ function SearchDone() {
         )}
       </div>
 
+      <AnimatePresence>
+        {isAskBannerOpen && <AskCommunityBanner onClick={handleWriteClick} onDismiss={dismissAskBanner} />}
+      </AnimatePresence>
+
       <FilterBottomSheet onSubmitClick={handleFilterSubmit} />
+      <LoginModal isOpen={isLoginModalOpen} setIsOpen={setIsLoginModalOpen} />
     </div>
   );
 }

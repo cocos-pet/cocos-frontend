@@ -3,6 +3,9 @@ import { color, font } from "@style/styles.css.ts";
 
 export const styles = {
   container: style({
+    display: "flex",
+    flexDirection: "column",
+    minHeight: ["100vh", "100dvh"],
   }),
   icon: style({
     width: "2.4rem",
@@ -17,6 +20,7 @@ export const styles = {
     borderBottom: `0.1rem solid ${color.gray.gray200}`,
   }),
   searchContent: style({
+    flex: 1,
     padding: "1.6rem 2rem 0 2rem",
     display: "flex",
     flexDirection: "column",
@@ -28,6 +32,14 @@ export const styles = {
     flexDirection: "column",
     gap: "1.6rem",
   }),
+  // 하단 배너(6.4rem + 하단 여백 1.6rem)에 마지막 게시글이 가려지지 않도록 여백 확보
+  searchWrapWithAskBanner: style({
+    marginTop: "1.6rem",
+    display: "flex",
+    flexDirection: "column",
+    gap: "1.6rem",
+    paddingBottom: "10.4rem",
+  }),
   filterwrap: style({}),
 
   noSearchData: style({
@@ -36,9 +48,9 @@ export const styles = {
     flexDirection: "column",
     justifyContent: "center",
     alignItems: "center",
-    height: "calc(100vh - 8rem)",
-
-    paddingBottom: "10.4rem",
+    flex: 1,
+    // 헤더+필터 높이(약 12rem)만큼 아래 여백을 줘서 콘텐츠가 화면 정중앙에 오도록 함
+    paddingBottom: "12rem",
   }),
 
   noSearchResultImage: style({
@@ -57,13 +69,7 @@ export const styles = {
     },
   ]),
 
-  noSearchRecommendText: style([
-    font.heading03,
-    {
-      marginTop: "1.1rem",
-      width: "25.3rem",
-      color: color.gray.gray600,
-      textAlign: "center",
-    },
-  ]),
+  noSearchButton: style({
+    marginTop: "2.2rem",
+  }),
 };
